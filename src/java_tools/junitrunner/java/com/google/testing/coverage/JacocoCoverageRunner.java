@@ -52,6 +52,7 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.jar.JarInputStream;
 import java.util.jar.Manifest;
+import java.util.Arrays;
 import org.jacoco.agent.rt.IAgent;
 import org.jacoco.agent.rt.RT;
 import org.jacoco.core.analysis.Analyzer;
@@ -362,6 +363,8 @@ public class JacocoCoverageRunner {
 
   private static URL[] getUrls(ClassLoader classLoader, boolean wasWrappedJar) {
     URL[] urls = getClassLoaderUrls(classLoader);
+    System.out.println("wasWrappedJar: " + wasWrappedJar);
+    System.out.println("urls: " + (urls == null ? null : Arrays.toString(urls)));
     // If the classpath was too long then a temporary top-level jar is created containing nothing
     // but a manifest with
     // the original classpath. Those are the URLs we are looking for.
@@ -388,11 +391,13 @@ public class JacocoCoverageRunner {
 
   private static URL[] getClassLoaderUrls(ClassLoader classLoader) {
     if (classLoader instanceof URLClassLoader) {
+      System.out.println("classLoader is instanceof URLClassLoader");
       return ((URLClassLoader) classLoader).getURLs();
     }
 
     // java 9 and later
     if (classLoader.getClass().getName().startsWith("jdk.internal.loader.ClassLoaders$")) {
+      System.out.println("classLoader.getClass().getName().startsWith(\"jdk.internal.loader.ClassLoaders$\")");
       try {
         Field field = Unsafe.class.getDeclaredField("theUnsafe");
         field.setAccessible(true);
@@ -410,9 +415,12 @@ public class JacocoCoverageRunner {
 
         return path.toArray(new URL[path.size()]);
       } catch (Exception e) {
+        System.out.println("Detected exception: " + e);
+        e.printStackTrace();
         return null;
       }
     }
+    System.out.println("Returning default null");
     return null;
   }
 
@@ -534,6 +542,9 @@ public class JacocoCoverageRunner {
                     // invocation.
                     dataInputStream = new ByteArrayInputStream(new byte[0]);
                   }
+
+                  System.out.println("metadataFileFinal: " + metadataFileFinal);
+                  System.out.println("metadataFilesFinal: " + (metadataFilesFinal == null ? null : Arrays.toString(metadataFilesFinal)));
 
                   if (metadataFileFinal != null || metadataFilesFinal != null) {
                     File[] metadataJars;
