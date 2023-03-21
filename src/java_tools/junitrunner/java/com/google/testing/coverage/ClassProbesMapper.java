@@ -18,6 +18,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.Arrays;
 import org.jacoco.core.internal.analysis.StringPool;
 import org.jacoco.core.internal.analysis.filter.Filters;
 import org.jacoco.core.internal.analysis.filter.IFilter;
@@ -41,12 +42,17 @@ public class ClassProbesMapper extends ClassProbesVisitor implements IFilterCont
   private String superClassName;
   private Set<String> classAnnotations = new HashSet<>();
   private Set<String> classAttributes = new HashSet<>();
+  private Set<String> interfaceNames = new HashSet<>();
   private String sourceFileName;
   private String sourceDebugExtension;
 
   public Map<Integer, BranchExp> result() {
     return classLineToBranchExp;
   }
+  
+  public Set<String> getInterfaceNames() {
+		return interfaceNames;
+	}
 
   /** Create a new probe mapper object. */
   public ClassProbesMapper(String className) {
@@ -81,6 +87,7 @@ public class ClassProbesMapper extends ClassProbesVisitor implements IFilterCont
       String superName,
       String[] interfaces) {
     superClassName = stringPool.get(name);
+    interfaceNames = new HashSet<String>(Arrays.asList(interfaces));
   }
 
   /** Returns a visitor for mapping method code. */
